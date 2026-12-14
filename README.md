@@ -25,6 +25,22 @@ idc --base /data/www/<site>/htdocs ps
 
 The tool runs `docker compose --env-file <env-file> --file <file> ...` in the base directory.
 
+The diagram shows what the tool does when you run a command.
+
+```mermaid
+flowchart TD
+    A["idc args"] --> B{"Env file exists in base?"}
+    B -- no --> C["Print error. Exit 1"]
+    B -- yes --> D["Remove tool options from args"]
+    D --> E{"--dump-info?"}
+    E -- yes --> F["Read compose files. Print JSON"]
+    E -- no --> G["Read COMPOSE_FILES from env file"]
+    G --> H{"--debug?"}
+    H -- yes --> I["Print the docker compose command"]
+    H -- no --> J["Run docker compose in base"]
+    J --> K["Return the docker compose exit code"]
+```
+
 ### Options
 
 | Option        | Default                | Description                                                |
@@ -48,6 +64,16 @@ The default value is `docker-compose.server.yml`.
 A push of a tag in the format `*.*.*` starts the workflow `.github/workflows/build_release.yml`.
 The workflow runs `npm run build` in a `node:18` container.
 It creates a GitHub release with the `itkdev-docker-compose-server` binary (linux-x64) and `checksum.txt`.
+
+The diagram shows the path from a tag to the installed binary.
+
+```mermaid
+flowchart LR
+    A["Push tag *.*.*"] --> B["build_release.yml: npm run build"]
+    B --> C["GitHub release: binary and checksum.txt"]
+    C --> D["devops_server_setup playbook"]
+    D --> E["/usr/local/bin/itkdev-docker-compose-server"]
+```
 
 ## Development
 
